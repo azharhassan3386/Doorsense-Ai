@@ -1,0 +1,17 @@
+# BoT-SORT tracker config with appearance Re-ID enabled.
+# Used by Ultralytics via model.track(tracker="botsort_reid.yaml").
+tracker_type: botsort
+
+track_high_thresh: 0.25   # first association threshold
+track_low_thresh: 0.10    # second association threshold
+new_track_thresh: 0.30    # init a new track only above this confidence
+track_buffer: 90          # frames to keep a lost track alive (~3 s @ 30 fps)
+match_thresh: 0.80        # matching threshold for tracks
+fuse_score: True          # fuse confidence with IoU distance
+
+# BoT-SORT specific
+gmc_method: sparseOptFlow # camera-motion compensation (use "none" for a fixed CCTV to save CPU)
+proximity_thresh: 0.5     # min IoU for a track to be ReID-eligible
+appearance_thresh: 0.8    # min appearance similarity for ReID
+with_reid: True           # enable appearance Re-ID
+model: auto               # "auto" reuses the detector's own features (no extra network)

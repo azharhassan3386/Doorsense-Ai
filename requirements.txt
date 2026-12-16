@@ -1,0 +1,13 @@
+# Core
+ultralytics>=8.4.0        # YOLO26 + BoT-SORT (needs a recent release)
+opencv-python>=4.9
+numpy>=1.26
+pyyaml>=6.0
+lap>=0.5.12               # tracker assignment solver (ultralytics tries to auto-install it; pinning avoids surprises)
+
+# Dashboard (optional)
+streamlit>=1.50
+pandas>=2.0
+
+# Tests (optional)
+pytest>=8.0

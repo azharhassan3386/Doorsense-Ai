@@ -1,0 +1,62 @@
+# DoorSense AI configuration.
+# All geometry is NORMALIZED (0..1 of frame width/height) so it works at any resolution.
+# Use `python main.py --calibrate --source <video>` to draw lines/zone by clicking.
+
+source: 0                 # webcam index, video file path, or rtsp:// URL
+process_every_n: 1        # run the model on every Nth frame (raise to save CPU)
+
+model:
+  weights: yolo26n.pt     # try yolo26s.pt for better accuracy, or yolo11n.pt as fallback
+  imgsz: 960
+  conf: 0.35
+  iou: 0.50
+  device: null            # null = auto, or "cpu", "0", "mps"
+  half: false
+
+tracker:
+  config: botsort_reid.yaml
+
+geometry:
+  anchor: center          # center | bottom_center  (use center for a true overhead camera)
+  line_a: [[0.15, 0.42], [0.85, 0.42]]   # outer gate line
+  line_b: [[0.15, 0.58], [0.85, 0.58]]   # inner gate line
+  a_to_b: IN              # crossing A then B counts as this direction (IN or OUT)
+  zone: [[0.10, 0.30], [0.90, 0.30], [0.90, 0.70], [0.10, 0.70]]   # door zone for dwell time
+
+gate:
+  max_gap_s: 6.0          # max seconds between crossing line 1 and line 2
+  margin_px: 25           # tolerance beyond the line ends
+  deadband_px: 3          # ignore jitter closer than this to a line
+
+dwell:
+  exit_grace_s: 1.0       # tolerate brief detection loss before closing a dwell session
+  min_session_s: 0.5      # discard shorter sessions as noise
+  loiter_alert_s: 60      # alert if someone stays in the door zone this long (0 = off)
+
+identity:
+  stitch: true            # re-attach a new track to a visitor lost a moment ago (mid-frame only;
+                          # people leaving/entering at the frame border are never merged)
+  max_gap_s: 2.0
+  max_dist_frac: 0.08     # max jump as a fraction of frame width
+
+occupancy:
+  initial: 0              # people already inside when the system starts
+  max_capacity: 0         # alert when exceeded (0 = off)
+
+alerts:
+  webhook_url: null       # POST JSON here on alerts (Slack/Discord/Teams-compatible gateway, n8n, ...)
+  cooldown_s: 30
+
+privacy:
+  blur_snapshots: false   # blur the head area of every person in saved snapshots
+
+output:
+  dir: output
+  save_video: null        # e.g. output/annotated.mp4
+  heatmap_every_s: 60
+  snapshot_quality: 90
+
+display:
+  show: true
+  draw_zone: true
+  draw_trails: false
